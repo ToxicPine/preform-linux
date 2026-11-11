@@ -1,0 +1,38 @@
+--- a/lib/LibPreForm/qml/ImportFORMState.qml
++++ b/lib/LibPreForm/qml/ImportFORMState.qml
+@@ -178,11 +178,11 @@
+         stateName: "slaMaterialSwitch"
+ 
+         // Declarative bindings — these track their dependencies via QML's NOTIFY
+-        // signals, so they update automatically if `LibPreForm.AppState.projectInfo.scene`,
++        // signals, so they update automatically if `_cppBackend.futureScene`,
+         // `knobs`, or `_cppBackend.importedModelIds` changes. Do NOT also
+         // assign these properties imperatively from `onEntered` (or anywhere
+         // else in JS): JS assignment breaks the binding for future updates.
+-        futureSceneForSelectedMaterial: LibPreForm.AppState.projectInfo.scene
++        futureSceneForSelectedMaterial: _cppBackend.futureScene
+         futureSupportsKnobsForSelectedMaterial: PreFormPluginManager.Manager.qml_getMaterialFactory(knobs)
+             .qml_makeContextSpecificKnobsProvider(knobs, PrintSettings.AlgorithmProfileType.SupportGeneration);
+         modelIds: _cppBackend.importedModelIds
+@@ -208,9 +208,8 @@
+             }
+         }
+ 
+-        // Canceling out of supports reconstruction cancels out of importing models, so we need
+-        // to undo the scene push that the merge produced. The backend handles this so the QML
+-        // state machine doesn't have to know about scene-stack mechanics.
++        // The backend discards the private merged scene on cancellation.
++        // It commits a scene command only after supports have been resolved.
+         QtQml_StateMachine.SignalTransition {
+             targetState: _canceledState
+             signal: _slaMaterialSwitchState.canceled
+--- a/lib/SLA/UI/qml/SLAPreserveSupportsState.qml
++++ b/lib/SLA/UI/qml/SLAPreserveSupportsState.qml
+@@ -10,7 +10,6 @@
+ import MachineTypePlugin 1.0 as MachineTypePlugin
+ import PrintSettings 1.0 as PrintSettings
+ import SLA.UI 1.0 as SLA_UI
+-import SupportGeneration 1.0 as SupportGeneration
+ import Task 1.0 as Task
+ import UI.Base as UI_Base
+ import UI 1.1 as UI

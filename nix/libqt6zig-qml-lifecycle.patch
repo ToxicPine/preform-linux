@@ -1,0 +1,62 @@
+diff --git a/src/libqobject.hxx b/src/libqobject.hxx
+--- a/src/libqobject.hxx
++++ b/src/libqobject.hxx
+@@ -12,2 +12,2 @@
+ // This class is a subclass of QObject
+-class VirtualQObject final : public QObject {
++class VirtualQObject : public QObject {
+diff --git a/src/libqsortfilterproxymodel.hxx b/src/libqsortfilterproxymodel.hxx
+--- a/src/libqsortfilterproxymodel.hxx
++++ b/src/libqsortfilterproxymodel.hxx
+@@ -12,2 +12,2 @@
+ // This class is a subclass of QSortFilterProxyModel
+-class VirtualQSortFilterProxyModel final : public QSortFilterProxyModel {
++class VirtualQSortFilterProxyModel : public QSortFilterProxyModel {
+diff --git a/src/webengine/libqquickwebengineprofile.h b/src/webengine/libqquickwebengineprofile.h
+--- a/src/webengine/libqquickwebengineprofile.h
++++ b/src/webengine/libqquickwebengineprofile.h
+@@ -36,2 +36,3 @@
+ QQuickWebEngineProfile* QQuickWebEngineProfile_new2(QObject* parent);
++QQuickWebEngineProfile* QQuickWebEngineProfile_new3(libqt_string storageName, QObject* parent);
+ QMetaObject* QQuickWebEngineProfile_MetaObject(const QQuickWebEngineProfile* self);
+diff --git a/src/webengine/libqquickwebengineprofile.hxx b/src/webengine/libqquickwebengineprofile.hxx
+--- a/src/webengine/libqquickwebengineprofile.hxx
++++ b/src/webengine/libqquickwebengineprofile.hxx
+@@ -59,2 +59,4 @@
+     VirtualQQuickWebEngineProfile(QObject* parent) : QQuickWebEngineProfile(parent) {};
++    VirtualQQuickWebEngineProfile(const QString& storageName, QObject* parent)
++        : QQuickWebEngineProfile(storageName, parent) {};
+ 
+diff --git a/src/webengine/libqquickwebengineprofile.cpp b/src/webengine/libqquickwebengineprofile.cpp
+--- a/src/webengine/libqquickwebengineprofile.cpp
++++ b/src/webengine/libqquickwebengineprofile.cpp
+@@ -32,2 +32,7 @@
++QQuickWebEngineProfile* QQuickWebEngineProfile_new3(libqt_string storageName, QObject* parent) {
++    return new VirtualQQuickWebEngineProfile(
++        QString::fromUtf8(storageName.data, storageName.len), parent);
++}
++
+ QMetaObject* QQuickWebEngineProfile_MetaObject(const QQuickWebEngineProfile* self) {
+     return (QMetaObject*)self->metaObject();
+diff --git a/include/webengine/libqquickwebengineprofile.zig b/include/webengine/libqquickwebengineprofile.zig
+--- a/include/webengine/libqquickwebengineprofile.zig
++++ b/include/webengine/libqquickwebengineprofile.zig
+@@ -64,2 +64,11 @@
++    /// Create a named, persistent profile before initializing its browser context.
++    pub fn new3(storage_name: []const u8, _parent: anytype) QQuickWebEngineProfile {
++        comptime _ = @TypeOf(_parent)._is_QObject;
++        return .{ .ptr = qtc.QQuickWebEngineProfile_new3(.{
++            .len = storage_name.len,
++            .data = storage_name.ptr,
++        }, @ptrCast(_parent.ptr)) };
++    }
++
+     /// ### DEPRECATED: Use `metaObject` instead
+     ///
+diff --git a/include/webengine/libqquickwebengineprofile.h b/include/webengine/libqquickwebengineprofile.h
+--- a/include/webengine/libqquickwebengineprofile.h
++++ b/include/webengine/libqquickwebengineprofile.h
+@@ -36,2 +36,3 @@
+ QQuickWebEngineProfile* QQuickWebEngineProfile_new2(QObject* parent);
++QQuickWebEngineProfile* QQuickWebEngineProfile_new3(libqt_string storageName, QObject* parent);
+ QMetaObject* QQuickWebEngineProfile_MetaObject(const QQuickWebEngineProfile* self);

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Morpfer
+Comment=Prepare models for Formlabs 3D printers
+Exec=preform-linux %F
+Icon=org.preformlinux.PreForm
+Terminal=false
+Categories=Graphics;3DGraphics;Engineering;
+StartupNotify=true
+StartupWMClass=org.preformlinux.PreForm
+MimeType=model/stl;model/obj;model/3mf;application/x-preform;

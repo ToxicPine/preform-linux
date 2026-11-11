@@ -1,0 +1,2 @@
+module SLog
+singleton SLog 1.0 SLog.qml

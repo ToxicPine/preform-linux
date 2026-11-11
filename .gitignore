@@ -1,0 +1,8 @@
+/.zig-cache/
+/.ruff_cache/
+/zig-out*/
+/result*
+/generated-imports/
+*.rcc
+*.core
+__pycache__/

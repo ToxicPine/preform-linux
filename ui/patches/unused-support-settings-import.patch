@@ -1,0 +1,10 @@
+--- a/lib/SLA/UI/qml/SupportFlyout/SupportToolContentsWithProfiles.qml
++++ b/lib/SLA/UI/qml/SupportFlyout/SupportToolContentsWithProfiles.qml
+@@ -10,7 +10,6 @@
+ import PreFormPluginManager 1.0 as PreFormPluginManager
+ import PrintSettings 1.0 as PrintSettings
+ import SLA.UI 1.0 as SLA_UI
+-import SupportSettings 1.0 as SupportSettings
+ import UI.Base as UI_Base
+ import UI 1.1 as UI
+ 

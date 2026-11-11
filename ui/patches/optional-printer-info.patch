@@ -1,0 +1,46 @@
+--- a/qt/qml/UI/JobSetup/PrintersListComponent.qml
++++ b/qt/qml/UI/JobSetup/PrintersListComponent.qml
+@@ -164,7 +164,7 @@
+                     QtQuick_Layouts.Layout.preferredHeight: UI_Base.Style.printerListEmptyStateIconSize
+                     QtQuick_Layouts.Layout.rightMargin: UI_Base.Style.mediumGridSize
+ 
+-                    source: _root.filterMachineInfo.imageUrl
++                    source: _root.filterMachineInfo?.imageUrl ?? ""
+                 }
+ 
+                 // Column Info for standard printers
+@@ -178,14 +178,14 @@
+ 
+                     UI.BoldText {
+                         visible:  !_root.showAllPrinters
+-                        text: _root.filterMachineInfo.name
++                        text: _root.filterMachineInfo?.name ?? ""
+                         font.pixelSize: UI_Base.Style.paragraphFontPixelSize
+                     }
+ 
+                     UI_Base.Text {
+                         visible:  !_root.showAllPrinters
+                         color: UI_Base.Style.semiDarkColor
+-                        text: _root.filterMachineInfo.description
++                        text: _root.filterMachineInfo?.description ?? ""
+                     }
+ 
+                     // Printers List placeholder text when no printers are found.
+@@ -199,7 +199,7 @@
+                             horizontalAlignment: _noPrintersTextContainer.textAlignment
+                             color: UI_Base.Style.semiDarkColor
+                             text: _root.showAllPrinters ? qsTr("No printers have been found") :
+-                                qsTr("No %1 printers have been found").arg(_root.filterMachineInfo.name)
++                                qsTr("No %1 printers have been found").arg(_root.filterMachineInfo?.name ?? "")
+                         }
+ 
+                         UI_Base.Text {
+@@ -215,7 +215,7 @@
+                         visible:  !_root.showAllPrinters
+                         //: Printers List learn more text when no printers are found.
+                         contents: qsTr("Learn More")
+-                        url: _root.filterMachineInfo.learnMoreUrl
++                        url: _root.filterMachineInfo?.learnMoreUrl ?? ""
+ 
+                         //: Printers List learn more name text when no printers are found.
+                         name: qsTr("Printers List: Learn More")

@@ -1,0 +1,2 @@
+module Task
+singleton FuturePrimitiveFactory 1.0 FuturePrimitiveFactory.qml

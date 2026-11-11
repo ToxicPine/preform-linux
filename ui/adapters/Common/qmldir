@@ -1,0 +1,6 @@
+module Common
+singleton BuildVersion 1.0 BuildVersion.qml
+singleton Paths 1.0 Paths.qml
+singleton CppToQml 1.0 CppToQml.qml
+singleton BuildType 1.0 BuildType.qml
+singleton ProductSettings 1.0 ProductSettings.qml

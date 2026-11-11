@@ -1,0 +1,156 @@
+--- a/qt/qml/UI/Settings/OmahaUpdaterView.qml
++++ b/qt/qml/UI/Settings/OmahaUpdaterView.qml
+@@ -5,7 +5,7 @@
+ import LibPreForm 1.0 as LibPreForm
+ import UI.Base as UI_Base
+ import UI 1.1 as UI
+-import UI.Settings 1.0 as UI_Settings
++import BackgroundUpdater 1.0 as BackgroundUpdater
+ 
+ QtQuick.Item  {
+     id: _root
+@@ -22,9 +22,8 @@
+         _controller.leaveEditing(save);
+     }
+ 
+-    readonly property UI_Settings.SettingsUpdaterController controller: UI_Settings.SettingsUpdaterController {
+-        id: _controller
+-    }
++    readonly property var controller: BackgroundUpdater.Updater
++    readonly property var _controller: controller
+ 
+     property string windowState: _controller.updateState
+ 
+@@ -142,7 +141,7 @@
+ 
+             UI_Base.Text {
+                 //: Text showing up when a new version is available
+-                text: qsTr("A new version of PreForm is available: %1").arg(_controller.availableVersion)
++                text: _controller.availableVersion ? qsTr("A new version of PreForm is available: %1").arg(_controller.availableVersion) : qsTr("A new version of PreForm is available")
+             }
+ 
+             UI.LinkText {
+@@ -151,7 +150,7 @@
+                 category: "Settings"
+                 //: Link to release notes
+                 contents: qsTr("Release Notes")
+-                url: Core_UI.PreFormURLs.preformReleaseNotes
++                url: _controller.releaseUrl
+             }
+         }
+ 
+@@ -234,9 +233,9 @@
+                     isCollapsed: false
+                     notificationType: LibPreForm.PreFormQmlEnums.NT_ERROR
+                     //: Error message telling that there is an unrecoverable update
+-                    title: qsTr("Omaha suffered an error and could not recover")
++                    title: qsTr("PreForm update failed")
+                     //: Error message subtext that tells that PreForm restart is needed
+-                    subText: qsTr("Please restart PreForm and try again later")
++                    subText: qsTr("Check your connection and try again.")
+                 }
+             }
+         }
+@@ -249,7 +248,7 @@
+ 
+             UI_Base.Text {
+                 //: Error message in case the PreForm has the background updater disabled
+-                text: qsTr("This PreForm build has background update disabled.")
++                text: _controller.packageFormat === "flatpak" ? qsTr("Updates are managed by Flatpak.") : qsTr("This PreForm build has background update disabled.")
+             }
+         }
+ 
+@@ -261,7 +260,7 @@
+ 
+             UI_Base.Text {
+                 //: Generic error message in case the updater client is not available
+-                text: qsTr("Failed to initialize Omaha updater client. Please restart PreForm and try again!")
++                text: qsTr("Run PreForm from its AppImage to enable updates.")
+             }
+         }
+ 
+@@ -278,8 +277,8 @@
+ 
+         // Search for updates button on the top right
+         UI.SecondaryButton {
+-            visible: _root.windowState !== _privates.stateUnavailable && (_root.windowState === _privates.stateGeneral || _root.windowState === _privates.stateSearching)
+-            enabled: _root.windowState !== _privates.stateUnrecoverableError
++            visible: _root.windowState === _privates.stateGeneral || _root.windowState === _privates.stateSearching || _root.windowState === _privates.stateUnrecoverableError
++            enabled: _root.windowState !== _privates.stateSearching
+ 
+             onClicked: _controller.searchForUpdate()
+             //: Button for searching for an update
+--- a/qt/qml/UI/Settings/SettingsDialogUpdaterPanel.qml
++++ b/qt/qml/UI/Settings/SettingsDialogUpdaterPanel.qml
+@@ -21,7 +21,7 @@
+     contentItem: UI.BaseLoader {
+ 
+         anchors.fill: parent
+-        sourceComponent: Common.BuildOS.isWindows() ? _privates.omahaUpdaterView : _privates.sparkleUpdaterView
++        sourceComponent: _privates.omahaUpdaterView
+     }
+ 
+     QtQuick.QtObject {
+--- a/lib/UI/qml/UI/Printer/FirmwareIncompatibilityNotification.qml
++++ b/lib/UI/qml/UI/Printer/FirmwareIncompatibilityNotification.qml
+@@ -40,7 +40,7 @@
+             if (_privates.printer && _privates.printer.isFirmwareBuildNumLowerThanPreform) {
+                 return _firmwareUpdateAction;
+             }
+-            return Common.BuildOS.isWindows() ? _settingsDialogFromCheckForUpdateAction : _manualUpdateCheckAction;
++            return _settingsDialogFromCheckForUpdateAction;
+         }
+ 
+         telemetryName: "_firmwareIncompatibilityNotificationUpdateButton"
+--- a/qml/main.qml
++++ b/qml/main.qml
+@@ -4,6 +4,7 @@
+ 
+ import qslog 1.0 as QsLog
+ 
++import BackgroundUpdater 1.0 as BackgroundUpdater
+ import Camera 1.0 as Camera
+ import Common 1.0 as Common
+ import Core.Scene 1.0 as Core_Scene
+@@ -19,6 +20,21 @@
+ 
+ UI.NativeWindow {
+     id: applicationWindow
++
++    QtQuick.Connections {
++        target: BackgroundUpdater.Updater
++        function onRelaunchRequested() { applicationWindow.close(); }
++        function onUpdateAvailable() {
++            UI_Base.EventsTracker.showDetailedToast(qsTr("PreForm update available"), "",
++                qsTr("Release Notes"), BackgroundUpdater.Updater.releaseUrl,
++                LibPreForm.PreFormQmlEnums.NT_NEUTRAL);
++        }
++        function onUpdateInstalled() {
++            UI_Base.EventsTracker.showDetailedToast(qsTr("PreForm update installed"),
++                qsTr("Relaunch PreForm to use the update."), "", "",
++                LibPreForm.PreFormQmlEnums.NT_SUCCESS);
++        }
++    }
+ 
+     signal mainStateLoaded
+ 
+--- a/lib/LibPreForm/qml/QuitController.qml
++++ b/lib/LibPreForm/qml/QuitController.qml
+@@ -2,6 +2,8 @@
+ 
+ import qslog 1.0 as QsLog
+ 
++import BackgroundUpdater 1.0 as BackgroundUpdater
++import LibPreForm 1.0 as LibPreForm
+ import UI 1.1 as UI
+ 
+ QtQuick.QtObject {
+@@ -90,6 +92,8 @@
+         }
+ 
+         function onAbortQuitAttempt() {
++            BackgroundUpdater.Updater.cancelRelaunch();
++            LibPreForm.PreFormApplicationCloser.CancelRelaunch();
+             QsLog.FLog.trace();
+ 
+             state = null;

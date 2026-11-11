@@ -1,0 +1,76 @@
+name: AppImage release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appimage-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  appimage:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@d9186cbdca7adedf113a159fa91f725a27866771 # v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check source
+        run: nix flake check
+      - name: Validate release version
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: test "$RELEASE_TAG" = "v$(nix eval --raw .#packages.x86_64-linux.default.version)"
+      - name: Build AppImage
+        run: nix build .#appimage
+      - name: Verify metadata and native services
+        run: |
+          nix develop --command python -m tests.appimage \
+            --image "result/$(nix eval --raw .#packages.x86_64-linux.appimage.name)" \
+            --update-information "$(nix eval --raw .#packages.x86_64-linux.appimage.updateInformation)" \
+            --download-url "$(nix eval --raw .#packages.x86_64-linux.appimage.downloadUrl)" \
+            --smoke-qml tests/native/main.qml \
+            --diagnostics "$RUNNER_TEMP/preform-appimage-checks"
+      - name: Verify native Wayland window and CAD import
+        run: |
+          nix develop --command dbus-run-session -- python -m tests.desktop --headless \
+            --appimage "result/$(nix eval --raw .#packages.x86_64-linux.appimage.name)" \
+            --diagnostics "$RUNNER_TEMP/morpfer-appimage-desktop"
+      - name: Publish tagged release
+        if: vars.PUBLISH_APPIMAGES == 'true' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$RELEASE_TAG" --verify-tag --generate-notes \
+            result/*.AppImage result/*.AppImage.zsync result/SHA256SUMS
+  flatpak:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@d9186cbdca7adedf113a159fa91f725a27866771 # v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build Flatpak
+        run: nix build .#flatpak
+      - name: Verify native sandbox, original window and CAD import
+        run: |
+          nix develop --command dbus-run-session -- bash -eu <<'SH'
+            flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+            flatpak install --user --noninteractive --assumeyes flathub org.freedesktop.Platform//25.08
+            flatpak install --user --noninteractive --assumeyes result/*.flatpak
+            python -m tests.desktop --headless --flatpak-app org.preformlinux.PreForm \
+              --diagnostics "$RUNNER_TEMP/morpfer-flatpak-desktop"
+          SH

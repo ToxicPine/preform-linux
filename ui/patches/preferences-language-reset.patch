@@ -1,0 +1,20 @@
+--- a/qt/qml/UI/Settings/SettingsDialog.qml
++++ b/qt/qml/UI/Settings/SettingsDialog.qml
+@@ -225,6 +225,7 @@
+                         }
+ 
+                         UI.BaseComboBox {
++                            id: _languageComboBox
+                             implicitWidth: _privates.settingsPreferenceControlWidth
+                             objectName: "_languageComboBox"
+                             model: _privates.availableLanguagesModel
+@@ -991,6 +992,9 @@
+ 
+         function resetLanguage() {
+             _privates.userLanguageCode =  _privates.defaultLanguageCode; // Reset language to default
++            _languageComboBox.currentIndex = _privates.availableLanguagesModel.findIndex(function (item) {
++                return item.value === _privates.defaultLanguageCode;
++            });
+         }
+ 
+         function applyChanges() {

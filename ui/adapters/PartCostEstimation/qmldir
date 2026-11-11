@@ -1,0 +1,3 @@
+module PartCostEstimation
+singleton Registry 1.0 Registry.qml
+MaterialCostCalculator 1.0 MaterialCostCalculator.qml

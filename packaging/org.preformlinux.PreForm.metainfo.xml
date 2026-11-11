@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.preformlinux.PreForm</id>
+  <name>Morpfer</name>
+  <summary>Community Linux adaptation of the Formlabs print preparation interface</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <description>
+    <p>Prepare 3D models for Formlabs printers with the upstream PreForm interface and Linux print preparation engine.</p>
+  </description>
+  <launchable type="desktop-id">org.preformlinux.PreForm.desktop</launchable>
+  <provides><binary>preform-linux</binary></provides>
+  <categories><category>Graphics</category><category>3DGraphics</category></categories>
+  <content_rating type="oars-1.1" />
+  <releases><release version="0.1.0" date="2026-11-05" /></releases>
+</component>

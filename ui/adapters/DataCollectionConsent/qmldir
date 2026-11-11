@@ -1,0 +1,2 @@
+module DataCollectionConsent
+singleton QmlDataCollectionConsent 1.0 QmlDataCollectionConsent.qml

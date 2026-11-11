@@ -1,0 +1,16 @@
+--- a/qt/qml/UI/JobSetup/JobSetupPrinterTypeSelector.qml
++++ b/qt/qml/UI/JobSetup/JobSetupPrinterTypeSelector.qml
+@@ -71,10 +71,9 @@
+         border.width: 0
+     }
+ 
+-    onCurrentIndexChanged: {
+-        if(currentIndex >= 0) {
+-            QsLog.FLog.debug("onCurrentIndexChanged: " + currentIndex);
+-            _root.model.selectedPrinterTypeName = _root.model.getRow(currentIndex).printerTypeName;
++    onActivated: (index) => {
++        if (index >= 0) {
++            _root.model.selectedPrinterTypeName = _root.model.getRow(index).printerTypeName;
+         }
+     }
+ 

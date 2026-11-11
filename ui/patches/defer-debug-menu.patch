@@ -1,0 +1,55 @@
+--- a/lib/Core/UI/qml/CoreMenuBar.qml
++++ b/lib/Core/UI/qml/CoreMenuBar.qml
+@@ -25,7 +25,7 @@
+     property bool printabilityEnabled: true
+ 
+     property alias loadFileState: _recentFilesMenu.loadFileState
+-    property alias notificationArea: _debugMenu.notificationArea
++    property var notificationArea
+ 
+     // Implementation details follow this point.
+ 
+@@ -431,14 +431,19 @@
+         }
+     }
+ 
+-    LibPreForm.DebugMenu {
+-        id: _debugMenu
+-
+-        visible: !Common.BuildType.isPublic()
+-
+-        title: "Debug"
+-
+-        onAboutToShow: UI_Base.EventsTracker.menuBarPressed()
++    // Public builds never display the developer menu. Load it only when used,
++    // so its developer-only native dependencies do not enter release startup.
++    readonly property QtQuick.Loader _debugMenuLoader: QtQuick.Loader {
++        parent: null
++        active: !Common.BuildType.isPublic()
++        source: "qrc:/lib/LibPreForm/qml/DebugMenu.qml"
++        onLoaded: {
++            item.title = "Debug";
++            item.visible = true;
++            item.notificationArea = Qt.binding(function() { return _coreMenuBar.notificationArea; });
++            item.aboutToShow.connect(function() { UI_Base.EventsTracker.menuBarPressed(); });
++            _coreMenuBar.addMenu(item);
++        }
+     }
+ 
+     QtQuick.QtObject {
+--- a/qt/qml/UI/Home/HomePage.qml
++++ b/qt/qml/UI/Home/HomePage.qml
+@@ -533,9 +533,11 @@
+ 
+     // Performance Benchmarks (triggered from the Debug menu). Self-contained host;
+     // only instantiates its contents in builds where the Debug menu exists.
+-    LibPreForm.PerformanceBenchmarksDialog {
++    QtQuick.Loader {
+         anchors.fill: parent
+-        focusTarget: _openGLView
++        active: LibPreForm.PerformanceBenchmarks.available
++        source: "qrc:/lib/LibPreForm/qml/PerformanceBenchmarksDialog.qml"
++        onLoaded: item.focusTarget = _openGLView
+     }
+ 
+     // Onboarding

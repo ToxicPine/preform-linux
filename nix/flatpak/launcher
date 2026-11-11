@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+set -eu
+
+# A Flatpak sandbox ends with its first process, so the application cannot
+# start its replacement from inside. It exits with this status instead. Once it
+# has exited, the same program asks the portal for a new sandbox with the
+# arguments this one was started with.
+relaunch_status=75
+program=@program@
+
+status=0
+MORPFER_RELAUNCH_STATUS=$relaunch_status "$program" "$@" || status=$?
+if [ "$status" -eq "$relaunch_status" ]; then
+    exec "$program" --restart-in-new-sandbox "$@"
+fi
+exit "$status"

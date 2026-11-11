@@ -1,0 +1,12 @@
+--- a/qt/qml/UI/JobSetup/JobSetupSupportsStep.qml
++++ b/qt/qml/UI/JobSetup/JobSetupSupportsStep.qml
+@@ -233,8 +233,8 @@
+ 
+                         function updateFromTransition(currentlyEnabled) {
+                             _labelRaftCheckBox.valAtLastEnabledState = _labelRaftCheckBox.previouslyEnabled ? _labelRaftCheckBox.checked : _labelRaftCheckBox.valAtLastEnabledState;
+-                            _labelRaftCheckBox.checked = currentlyEnabled ? _labelRaftCheckBox.valAtLastEnabledState : false;
+                             _labelRaftCheckBox.previouslyEnabled = currentlyEnabled;
++                            _labelRaftCheckBox.checked = currentlyEnabled ? _labelRaftCheckBox.valAtLastEnabledState : false;
+                         }
+                     }
+                 }

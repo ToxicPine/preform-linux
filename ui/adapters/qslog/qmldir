@@ -1,0 +1,2 @@
+module qslog
+singleton FLog 1.0 FLog.qml

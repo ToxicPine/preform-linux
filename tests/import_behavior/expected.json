@@ -1,0 +1,242 @@
+[
+  {
+    "flags": {
+      "reload": false,
+      "silent_reload": false,
+      "headless": false,
+      "scan": false
+    },
+    "expected": {
+      "metadata": true,
+      "repair": "prompt",
+      "errors": "prompt",
+      "warnings": "prompt",
+      "skip_size_prompts": false
+    }
+  },
+  {
+    "flags": {
+      "reload": false,
+      "silent_reload": false,
+      "headless": false,
+      "scan": true
+    },
+    "expected": {
+      "metadata": false,
+      "repair": "skip",
+      "errors": "ignore",
+      "warnings": "ignore",
+      "skip_size_prompts": false
+    }
+  },
+  {
+    "flags": {
+      "reload": false,
+      "silent_reload": false,
+      "headless": true,
+      "scan": false
+    },
+    "expected": {
+      "metadata": true,
+      "repair": "repair",
+      "errors": "abort",
+      "warnings": "abort",
+      "skip_size_prompts": true
+    }
+  },
+  {
+    "flags": {
+      "reload": false,
+      "silent_reload": false,
+      "headless": true,
+      "scan": true
+    },
+    "expected": {
+      "metadata": true,
+      "repair": "repair",
+      "errors": "abort",
+      "warnings": "abort",
+      "skip_size_prompts": true
+    }
+  },
+  {
+    "flags": {
+      "reload": false,
+      "silent_reload": true,
+      "headless": false,
+      "scan": false
+    },
+    "expected": {
+      "metadata": true,
+      "repair": "prompt",
+      "errors": "prompt",
+      "warnings": "prompt",
+      "skip_size_prompts": false
+    }
+  },
+  {
+    "flags": {
+      "reload": false,
+      "silent_reload": true,
+      "headless": false,
+      "scan": true
+    },
+    "expected": {
+      "metadata": false,
+      "repair": "skip",
+      "errors": "ignore",
+      "warnings": "ignore",
+      "skip_size_prompts": false
+    }
+  },
+  {
+    "flags": {
+      "reload": false,
+      "silent_reload": true,
+      "headless": true,
+      "scan": false
+    },
+    "expected": {
+      "metadata": true,
+      "repair": "repair",
+      "errors": "abort",
+      "warnings": "abort",
+      "skip_size_prompts": true
+    }
+  },
+  {
+    "flags": {
+      "reload": false,
+      "silent_reload": true,
+      "headless": true,
+      "scan": true
+    },
+    "expected": {
+      "metadata": true,
+      "repair": "repair",
+      "errors": "abort",
+      "warnings": "abort",
+      "skip_size_prompts": true
+    }
+  },
+  {
+    "flags": {
+      "reload": true,
+      "silent_reload": false,
+      "headless": false,
+      "scan": false
+    },
+    "expected": {
+      "metadata": true,
+      "repair": "prompt",
+      "errors": "prompt",
+      "warnings": "prompt",
+      "skip_size_prompts": true
+    }
+  },
+  {
+    "flags": {
+      "reload": true,
+      "silent_reload": false,
+      "headless": false,
+      "scan": true
+    },
+    "expected": {
+      "metadata": true,
+      "repair": "prompt",
+      "errors": "prompt",
+      "warnings": "prompt",
+      "skip_size_prompts": true
+    }
+  },
+  {
+    "flags": {
+      "reload": true,
+      "silent_reload": false,
+      "headless": true,
+      "scan": false
+    },
+    "expected": {
+      "metadata": true,
+      "repair": "prompt",
+      "errors": "prompt",
+      "warnings": "prompt",
+      "skip_size_prompts": true
+    }
+  },
+  {
+    "flags": {
+      "reload": true,
+      "silent_reload": false,
+      "headless": true,
+      "scan": true
+    },
+    "expected": {
+      "metadata": true,
+      "repair": "prompt",
+      "errors": "prompt",
+      "warnings": "prompt",
+      "skip_size_prompts": true
+    }
+  },
+  {
+    "flags": {
+      "reload": true,
+      "silent_reload": true,
+      "headless": false,
+      "scan": false
+    },
+    "expected": {
+      "metadata": false,
+      "repair": "prompt",
+      "errors": "ignore",
+      "warnings": "ignore",
+      "skip_size_prompts": true
+    }
+  },
+  {
+    "flags": {
+      "reload": true,
+      "silent_reload": true,
+      "headless": false,
+      "scan": true
+    },
+    "expected": {
+      "metadata": false,
+      "repair": "prompt",
+      "errors": "ignore",
+      "warnings": "ignore",
+      "skip_size_prompts": true
+    }
+  },
+  {
+    "flags": {
+      "reload": true,
+      "silent_reload": true,
+      "headless": true,
+      "scan": false
+    },
+    "expected": {
+      "metadata": false,
+      "repair": "prompt",
+      "errors": "ignore",
+      "warnings": "ignore",
+      "skip_size_prompts": true
+    }
+  },
+  {
+    "flags": {
+      "reload": true,
+      "silent_reload": true,
+      "headless": true,
+      "scan": true
+    },
+    "expected": {
+      "metadata": false,
+      "repair": "prompt",
+      "errors": "ignore",
+      "warnings": "ignore",
+      "skip_size_prompts": true
+    }
+  }
+]

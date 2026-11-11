@@ -1,0 +1,11 @@
+--- a/lib/UI/qml/UI/Actions.qml
++++ b/lib/UI/qml/UI/Actions.qml
+@@ -87,7 +87,7 @@
+     property var sectionViewZAxis
+ 
+     // AlgoActions
+-    property var oneClickPrint
++    property var oneClickPrint: null
+     property var selectBase
+     property var enterArrayMode
+     property var hollowModels

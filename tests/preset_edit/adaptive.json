@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "{f0243c19-4062-41cb-a730-7b3465237fc5}",
+  "templateId": "{7dec6db4-7428-493c-afda-9a1ffa39b447}",
+  "name": "模型 λ",
+  "description": "Keep this description",
+  "imageUrl": "qrc:/lib/UI/icons/JobSetup/Presets/OrthoModel.png",
+  "workspace": "dental",
+  "extension": {
+    "nested": [
+      1,
+      "unchanged"
+    ]
+  },
+  "GlobalSettings": {
+    "kind": "GLOBAL_SETTINGS",
+    "version": 1,
+    "machine_type": "Form 4B",
+    "material": {
+      "type": {
+        "name": "FLFMGR",
+        "version": 1
+      },
+      "print_setting": "F4_FAST_ARCHES",
+      "thickness_mm": "adaptive"
+    },
+    "layout": "auto",
+    "extension": {
+      "preserve": true
+    },
+    "bp2_optimized": false
+  },
+  "ModelSettings": {
+    "kind": "MODEL_SETTINGS",
+    "version": 1,
+    "scale": 1.25,
+    "units": "mm",
+    "orientation": {
+      "normalize": true,
+      "type": "Arch",
+      "extension": "preserve",
+      "tilt_user_deg": [
+        0,
+        12.34567928314209,
+        0
+      ]
+    },
+    "extension": [
+      true,
+      false
+    ]
+  }
+}

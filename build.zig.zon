@@ -1,0 +1,7 @@
+.{
+    .name = .preform_linux,
+    .version = "0.1.0",
+    .fingerprint = 0xaeae94edf071fabc,
+    .minimum_zig_version = "0.16.0",
+    .paths = .{ "build.zig", "build.zig.zon", "src", "ui", "tools", "packaging", "nix" },
+}

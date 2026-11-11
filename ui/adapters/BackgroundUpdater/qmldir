@@ -1,0 +1,2 @@
+module BackgroundUpdater
+singleton Updater 1.0 Updater.qml

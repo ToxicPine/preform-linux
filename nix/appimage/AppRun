@@ -1,0 +1,49 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Adapted from pkgforge/nix-appimage; see LICENSE.
+set -eu
+
+app_dir=${APPDIR-}
+if [ -z "$app_dir" ]; then
+    printf '%s\n' '{"event":"appimage_error","code":"appdir_missing"}' >&2
+    exit 1
+fi
+
+# bubblewrap denies the privileged FUSE helper that mounts an AppImage, so the
+# sandboxed application cannot start its image again. It exits with this status
+# instead and is restarted from here, including after its updater replaced the
+# image.
+relaunch_status=75
+
+launch() {
+    if [ -d /nix/store ]; then
+        set -- --overlay-src /nix/store --overlay-src "$app_dir/nix/store" --ro-overlay /nix/store "$@"
+    else
+        set -- --ro-bind "$app_dir/nix/store" /nix/store "$@"
+    fi
+    # A dangling top-level symlink has nothing to share.
+    for host_path in /*; do
+        case "$host_path" in
+            /dev|/proc) continue ;;
+            /nix) if [ ! -d /nix/store ]; then continue; fi ;;
+        esac
+        set -- --bind-try "$host_path" "$host_path" "$@"
+    done
+    if [ -n "${APPIMAGE-}" ]; then
+        set -- --setenv MORPFER_RELAUNCH_STATUS "$relaunch_status" "$@"
+    else
+        set -- --unsetenv MORPFER_RELAUNCH_STATUS "$@"
+    fi
+    "$app_dir/bwrap" \
+        --die-with-parent \
+        --proc /proc \
+        --dev-bind /dev /dev \
+        "$@"
+}
+
+status=0
+launch -- "$app_dir/entrypoint" "$@" || status=$?
+if [ "$status" -eq "$relaunch_status" ] && [ -n "${APPIMAGE-}" ]; then
+    exec "$APPIMAGE" "$@"
+fi
+exit "$status"

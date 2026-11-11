@@ -1,0 +1,27 @@
+--- a/lib/LibPreForm/qml/ImportSTLOBJState.qml
++++ b/lib/LibPreForm/qml/ImportSTLOBJState.qml
+@@ -86,7 +86,8 @@
+         }
+ 
+         onEntered: {
+-            tasks = [_cppBackend.qml_ProcessSTLOBJLoading(LibPreForm.AppState.projectInfo.scene)]
++            const task = _cppBackend.qml_ProcessSTLOBJLoading(LibPreForm.AppState.projectInfo.scene)
++            tasks = task ? [task] : []
+         }
+ 
+         // Handle Failure/Cancellation first (Exception Path)
+@@ -432,8 +433,12 @@
+         stateName: "succeeded"
+ 
+         onEntered: {
+-            _cppBackend.qml_ImportModelsAndMaybeMakeAModelGroup(LibPreForm.AppState.commandHistory, LibPreForm.AppState.projectInfo);
+-            returnSucceeded()
++            _cppBackend.qml_ImportModelsAndMaybeMakeAModelGroup(LibPreForm.AppState.commandHistory, LibPreForm.AppState.projectInfo);
++            if (_cppBackend.currentInteraction === LibPreForm.QmlImportSTLOBJState.Finished) {
++                returnSucceeded()
++            } else {
++                returnAborted()
++            }
+         }
+     }
+     // -------------------------------------------------------------------------

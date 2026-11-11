@@ -1,0 +1,2 @@
+module FileFormats
+singleton KnownFormats 1.0 KnownFormats.qml

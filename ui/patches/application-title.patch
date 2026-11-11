@@ -1,0 +1,11 @@
+--- a/lib/UI/qml/UI/Trackers/ApplicationTitleTracker.qml
++++ b/lib/UI/qml/UI/Trackers/ApplicationTitleTracker.qml
+@@ -28,7 +28,7 @@
+ 
+         if (result !== "") result += " - "
+ 
+-        result += "PreForm"
++        result += Qt.application.displayName
+ 
+         const extra = Common.ProductSettings.extraTitleString()
+         if (extra !== "") {

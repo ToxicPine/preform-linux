@@ -1,0 +1,11 @@
+--- a/lib/FormNow/qml/ManufacturingQuotingState.qml
++++ b/lib/FormNow/qml/ManufacturingQuotingState.qml
+@@ -117,7 +117,7 @@
+             signal: _taskState.allTasksCompleted
+             guard: _taskState.returnStatus === Task.I_Task.Failed
+             onTriggered: {
+-                UI.Assert.assert(_taskState.futureErrorString.isFinished);
++                UI.Assert.assert(_taskState.futureUrlOrError.isFinished);
+                 //~ in-development FormNow
+                 //: Application ran into an unknown error that does not have a specific error message.
+                 const unknownError = qsTr("Unknown error.");

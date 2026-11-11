@@ -1,0 +1,2 @@
+module ModelEditUtils
+singleton TexturingParameters 1.0 TexturingParameters.qml
