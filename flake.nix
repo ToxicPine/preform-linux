@@ -440,6 +440,13 @@
               pkgs.flatpak-builder
               pkgs.flatpak
               pkgs.dbus
+              (pkgs.writeShellApplication {
+                name = "morpfer-test-session";
+                text = ''
+                  exec ${pkgs.dbus}/bin/dbus-run-session \
+                    --config-file=${pkgs.dbus}/share/dbus-1/session.conf -- "$@"
+                '';
+              })
               pkgs.weston
               pkgs.desktop-file-utils
               pkgs.appstream

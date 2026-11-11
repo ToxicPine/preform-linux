@@ -45,7 +45,7 @@ jobs:
             --diagnostics "$RUNNER_TEMP/preform-appimage-checks"
       - name: Verify native Wayland window and CAD import
         run: |
-          nix develop --command dbus-run-session -- python -m tests.desktop --headless \
+          nix develop --command morpfer-test-session python -m tests.desktop --headless \
             --appimage "result/$(nix eval --raw .#packages.x86_64-linux.appimage.name)" \
             --diagnostics "$RUNNER_TEMP/morpfer-appimage-desktop"
       - name: Publish tagged release
@@ -71,7 +71,7 @@ jobs:
         run: nix build .#flatpak
       - name: Verify native sandbox, original window and CAD import
         run: |
-          nix develop --command dbus-run-session -- bash -eu <<'SH'
+          nix develop --command morpfer-test-session bash -eu <<'SH'
             flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
             flatpak install --user --noninteractive --assumeyes flathub org.freedesktop.Platform//25.08
             flatpak install --user --noninteractive --assumeyes result/*.flatpak
