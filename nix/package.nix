@@ -100,6 +100,8 @@ stdenv.mkDerivation (
     doCheck = true;
     checkPhase = ''
       runHook preCheck
+      # Tests run before install-time Qt wrapping supplies the QML import path.
+      export QML_IMPORT_PATH=${qt6.qtdeclarative}/lib/qt-6/qml
       ${lib.optionalString (!canExecute) ''
         mkdir -p "$TMPDIR/libc-runtimes"
         ln -s ${stdenv.cc.libc} "$TMPDIR/libc-runtimes/x86_64-linux-gnu"
