@@ -43,28 +43,29 @@ def display(
     if not headless:
         yield environment
         return
-    runtime = root / "runtime"
-    runtime.mkdir(mode=0o700, exist_ok=True)
-    environment = environment | {
-        "XDG_RUNTIME_DIR": str(runtime),
-        "WAYLAND_DISPLAY": "morpfer-test",
-        "QT_QPA_PLATFORM": "wayland",
-        "LIBGL_ALWAYS_SOFTWARE": "1",
-        "QSG_RHI_BACKEND": "opengl",
-        "QT_QUICK_BACKEND": "rhi",
-    }
-    environment.pop("DISPLAY", None)
+    # Unix socket paths are limited to 108 bytes, independently of log paths.
     with (
+        tempfile.TemporaryDirectory(prefix="morpfer-wayland-", dir="/tmp") as directory,
         (root / "weston.stdout").open("wb") as stdout,
         (root / "weston.stderr").open("wb") as stderr,
     ):
+        runtime = Path(directory)
+        environment = environment | {
+            "XDG_RUNTIME_DIR": str(runtime),
+            "WAYLAND_DISPLAY": "morpfer-test",
+            "QT_QPA_PLATFORM": "wayland",
+            "LIBGL_ALWAYS_SOFTWARE": "1",
+            "QSG_RHI_BACKEND": "opengl",
+            "QT_QUICK_BACKEND": "rhi",
+        }
+        environment.pop("DISPLAY", None)
         compositor = subprocess.Popen(
             [
                 "weston",
                 "--backend=headless",
                 "--renderer=pixman",
                 "--socket=morpfer-test",
-                "--shell=kiosk",
+                "--shell=desktop",
                 "--no-config",
                 "--width=1920",
                 "--height=1080",
@@ -82,9 +83,14 @@ def display(
                 time.sleep(0.1)
             yield environment
         finally:
-            if compositor.poll() is None:
+            running = compositor.poll() is None
+            if running:
                 compositor.terminate()
-            compositor.wait(timeout=10)
+            status = compositor.wait(timeout=10)
+            if not running:
+                raise Failure(
+                    "compositor_exited", exit_code=status, diagnostics=str(root)
+                )
 
 
 def main() -> None:
