@@ -99,6 +99,7 @@ def main() -> None:
     package.add_argument("--binary", type=Path)
     package.add_argument("--appimage", type=Path)
     package.add_argument("--flatpak-app")
+    parser.add_argument("--flatpak-client", type=Path, default=Path("flatpak"))
     parser.add_argument("--runner", type=Path)
     parser.add_argument("--resources", type=Path)
     parser.add_argument("--vendor-library", type=Path)
@@ -143,8 +144,9 @@ def main() -> None:
             mesa + "/share/glvnd/egl_vendor.d/50_mesa.json"
         )
     if args.flatpak_app:
+        environment.pop("GIO_EXTRA_MODULES", None)
         command = [
-            "flatpak",
+            str(args.flatpak_client),
             "run",
             *[f"--env={key}={value}" for key, value in profile.items()],
             "--env=PREFORM_CRASH_DSN=",

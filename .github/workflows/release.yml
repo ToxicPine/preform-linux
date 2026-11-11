@@ -4,6 +4,12 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      package:
+        type: choice
+        options: [both, appimage, flatpak]
+        default: both
+        description: Package to build and verify
 
 permissions:
   contents: read
@@ -14,6 +20,7 @@ concurrency:
 
 jobs:
   appimage:
+    if: github.event_name != 'workflow_dispatch' || inputs.package != 'flatpak'
     runs-on: ubuntu-22.04
     permissions:
       contents: write
@@ -57,6 +64,7 @@ jobs:
           gh release create "$RELEASE_TAG" --verify-tag --generate-notes \
             result/*.AppImage result/*.AppImage.zsync result/SHA256SUMS
   flatpak:
+    if: github.event_name != 'workflow_dispatch' || inputs.package != 'appimage'
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -69,12 +77,29 @@ jobs:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
       - name: Build Flatpak
         run: nix build .#flatpak
+      - name: Install host Flatpak and runtime
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --no-install-recommends flatpak
+          /usr/bin/flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          /usr/bin/flatpak install --user --noninteractive --assumeyes flathub org.freedesktop.Platform//25.08
+          /usr/bin/flatpak install --user --noninteractive --assumeyes result/*.flatpak
       - name: Verify native sandbox, original window and CAD import
         run: |
-          nix develop --command morpfer-test-session bash -eu <<'SH'
-            flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-            flatpak install --user --noninteractive --assumeyes flathub org.freedesktop.Platform//25.08
-            flatpak install --user --noninteractive --assumeyes result/*.flatpak
-            python -m tests.desktop --headless --flatpak-app org.preformlinux.PreForm \
-              --diagnostics "$RUNNER_TEMP/morpfer-flatpak-desktop"
-          SH
+          nix develop --command morpfer-test-session python -m tests.desktop --headless \
+            --flatpak-app org.preformlinux.PreForm --flatpak-client /usr/bin/flatpak \
+            --diagnostics "$RUNNER_TEMP/morpfer-flatpak-desktop"
+      - name: Keep failed desktop diagnostics
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: flatpak-desktop-diagnostics
+          retention-days: 3
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/morpfer-flatpak-desktop/result.json
+            ${{ runner.temp }}/morpfer-flatpak-desktop/stdout
+            ${{ runner.temp }}/morpfer-flatpak-desktop/stderr
+            ${{ runner.temp }}/morpfer-flatpak-desktop/weston.log
+            ${{ runner.temp }}/morpfer-flatpak-desktop/weston.stdout
+            ${{ runner.temp }}/morpfer-flatpak-desktop/weston.stderr
