@@ -343,7 +343,13 @@ pub fn build(b: *std.Build) !void {
     const core_dirs = try pkgConfig(b, &.{ "--variable=libdir", "Qt6Core" });
     preset_store_module.addRPath(.{ .cwd_relative = core_dirs[0] });
     const preset_store_test = b.addTest(.{ .root_module = preset_store_module });
-    b.step("test-preset-store", "Verify custom-preset file persistence and failed-write handling").dependOn(&b.addRunArtifact(preset_store_test).step);
+    const preset_store_run = if (b.option([]const u8, "test-interpreter", "ELF interpreter for native build-time tests")) |interpreter| run: {
+        const step = b.addSystemCommand(&.{interpreter});
+        step.addArtifactArg(preset_store_test);
+        step.enableTestRunnerMode();
+        break :run step;
+    } else b.addRunArtifact(preset_store_test);
+    b.step("test-preset-store", "Verify custom-preset file persistence and failed-write handling").dependOn(&preset_store_run.step);
     for ([_][]const u8{ "Qt6Core", "Qt6Qml", "Qt6WebEngineQuick" }) |lib| {
         const dirs = try pkgConfig(b, &.{ "--variable=libdir", lib });
         module.addRPath(.{ .cwd_relative = dirs[0] });

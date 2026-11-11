@@ -4,6 +4,7 @@
   buildPackages,
   zig,
   pkg-config,
+  patchelf,
   python3,
   qt6,
   qtBuildTools ? qt6.qtbase,
@@ -41,7 +42,6 @@ let
   zigFlags = lib.escapeShellArgs [
     "-Doptimize=ReleaseSafe"
     "-Dtarget=x86_64-linux-gnu.${lib.versions.majorMinor stdenv.cc.libc.version}"
-    "-Ddynamic-linker=${stdenv.cc.bintools.dynamicLinker}"
     "-Dqt-source=${libqt6zig}"
     "-Dregistry=${registry}/server_registry.zig"
     "-Dsentry-prefix=${sentry-native}"
@@ -74,6 +74,7 @@ stdenv.mkDerivation (
     nativeBuildInputs = [
       zig
       pkg-config
+      patchelf
       python3
       librsvg
       qt6.wrapQtAppsHook
@@ -104,14 +105,17 @@ stdenv.mkDerivation (
         ln -s ${stdenv.cc.libc} "$TMPDIR/libc-runtimes/x86_64-linux-gnu"
         export QEMU_LD_PREFIX=${stdenv.cc.libc}
       ''}
-      zig build test-preset-store test-preset-edit test-preset-model-data ${zigFlags} -j$NIX_BUILD_CORES ${
-        lib.optionalString (!canExecute)
+      zig build test-preset-store test-preset-edit test-preset-model-data ${zigFlags} ${lib.optionalString canExecute "-Dtest-interpreter=${stdenv.cc.bintools.dynamicLinker}"} -j$NIX_BUILD_CORES ${
+        if canExecute then
+          "-- --runner ${stdenv.cc.bintools.dynamicLinker}"
+        else
           ''-fqemu --libc-runtimes "$TMPDIR/libc-runtimes" -- --runner ${buildPackages.qemu-user}/bin/qemu-x86_64''
       }
       runHook postCheck
     '';
     installPhase = ''
       runHook preInstall
+      patchelf --set-interpreter ${stdenv.cc.bintools.dynamicLinker} "$out/bin/preform-linux"
       install -Dm644 ${upstreamUi}/share/preform-linux/upstream.rcc "$out/share/preform-linux/upstream.rcc"
       # The SDK resolves HOOPS beside the executable, independently of dlopen's
       # search path. Retain the pinned bundle's complete CAD runtime there.

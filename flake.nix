@@ -65,7 +65,7 @@
           {
             inherit (toolchain) stdenv;
             buildPackages = build;
-            inherit (build) python3 librsvg;
+            inherit (build) python3 librsvg patchelf;
             pkg-config = toolchain.buildPackages.pkg-config;
             qt6 = qt;
             qtBuildTools = build.qt6.qtbase;
