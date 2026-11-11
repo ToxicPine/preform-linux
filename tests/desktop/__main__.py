@@ -129,11 +129,10 @@ def main() -> None:
         "[UiPreferencesRegistry]\nembeddedServerAutoStart=false\n"
         f"embeddedServerPort={port}\nloginScreenOnStart=false\n"
     )
-    environment = (
-        os.environ
-        | profile
-        | {"DISABLE_PREFORMSERVER_TELEMETRY": "1", "PREFORM_CRASH_DSN": ""}
-    )
+    environment = os.environ | {
+        "DISABLE_PREFORMSERVER_TELEMETRY": "1",
+        "PREFORM_CRASH_DSN": "",
+    }
     if (
         args.headless
         and not args.flatpak_app
@@ -154,6 +153,7 @@ def main() -> None:
             args.flatpak_app,
         ]
     else:
+        environment |= profile
         executable = args.binary or args.appimage
         if args.binary and args.vendor_library:
             # The CAD SDK resolves HOOPS beside the executable. Own both the
