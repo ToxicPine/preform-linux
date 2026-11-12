@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -15,6 +16,8 @@ from tests.support import Failure, run
 def check(script: Path, arguments: list[str], expected_code: str | None = None) -> None:
     child = subprocess.run(
         [sys.executable, str(script), *arguments],
+        env=os.environ
+        | {"PYTHONPATH": str(Path(__file__).resolve().parents[2] / "tools")},
         check=False,
         capture_output=True,
         text=True,
@@ -47,6 +50,8 @@ def main() -> None:
     )
     for script in entrypoints:
         check(script, [], "invalid_arguments")
+    relocator = tools.parent / "nix/flatpak/relocate.py"
+    check(relocator, [], "invalid_arguments")
     with tempfile.TemporaryDirectory(prefix="morpfer-tool-diagnostics-") as directory:
         root = Path(directory)
         invalid = root / "invalid"
@@ -67,7 +72,7 @@ def main() -> None:
         )
         check(tools / "appimage_metadata.py", ["inspect", str(invalid)])
         check(
-            tools / "relocate_flatpak.py",
+            relocator,
             [str(root / "missing")],
             "invalid_store_directory",
         )

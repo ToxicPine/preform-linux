@@ -3,7 +3,7 @@ python-version = "3.14"
 root = [".", "tools", "tests"]
 
 [tool.ty.src]
-include = ["tools", "tests"]
+include = ["tools", "tests", "nix"]
 
 [tool.ruff]
 target-version = "py314"

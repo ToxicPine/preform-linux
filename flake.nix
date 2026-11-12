@@ -407,12 +407,14 @@
           tool-diagnostics = pkgs.runCommand "morpfer-tool-diagnostics" { nativeBuildInputs = [ python ]; } ''
             cp -r ${./tools} tools
             cp -r ${./tests} tests
+            mkdir -p nix/flatpak
+            cp ${./nix/flatpak/relocate.py} nix/flatpak/relocate.py
             python -m tests.tool_diagnostics
             touch "$out"
           '';
           python-lint = pkgs.runCommand "preform-python-lint" { nativeBuildInputs = [ pkgs.ruff ]; } ''
             cp ${./pyproject.toml} pyproject.toml
-            ruff check --no-cache --config pyproject.toml ${./tools} ${./tests}
+            ruff check --no-cache --config pyproject.toml ${./tools} ${./tests} ${./nix}
             touch "$out"
           '';
           python-types =
@@ -427,6 +429,7 @@
                 cp ${./pyproject.toml} pyproject.toml
                 cp -r ${./tools} tools
                 cp -r ${./tests} tests
+                cp -r ${./nix} nix
                 ty check --quiet --python ${python}/bin/python --output-format concise
                 touch "$out"
               '';

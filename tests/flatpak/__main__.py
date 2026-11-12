@@ -27,7 +27,9 @@ def main() -> None:
     parser = Parser(description=__doc__)
     parser.add_argument("--elf", type=Path, required=True)
     args = parser.parse_args()
-    relocator = Path(__file__).parents[2] / "tools/relocate_flatpak.py"
+    project = Path(__file__).parents[2]
+    relocator = project / "nix/flatpak/relocate.py"
+    environment = os.environ | {"PYTHONPATH": str(project / "tools")}
     command = [sys.executable, str(relocator)]
     with tempfile.TemporaryDirectory(prefix="morpfer-flatpak-") as directory:
         root = Path(directory)
@@ -49,7 +51,11 @@ def main() -> None:
         (nested / "relative").symlink_to("../upstream.so")
         checked(
             subprocess.run(
-                [*command, str(store)], check=False, capture_output=True, text=True
+                [*command, str(store)],
+                env=environment,
+                check=False,
+                capture_output=True,
+                text=True,
             ),
             "relocation",
             silent_stderr=True,
@@ -69,6 +75,7 @@ def main() -> None:
             raise Failure("symlink_relocation_failed")
         failure = subprocess.run(
             [*command, str(root / "missing")],
+            env=environment,
             check=False,
             capture_output=True,
             text=True,

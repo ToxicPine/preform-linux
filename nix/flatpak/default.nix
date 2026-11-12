@@ -18,12 +18,9 @@
   architecture ? stdenv.hostPlatform.parsed.cpu.name,
 }:
 let
-  scripts = lib.fileset.toSource {
+  cli = lib.fileset.toSource {
     root = ../../tools;
-    fileset = lib.fileset.unions [
-      ../../tools/cli.py
-      ../../tools/relocate_flatpak.py
-    ];
+    fileset = ../../tools/cli.py;
   };
   closure = closureInfo { rootPaths = [ package ]; };
   libraryDirectory = "${architecture}-linux-gnu";
@@ -66,7 +63,7 @@ runCommand "Morpfer-${package.version}-${architecture}.flatpak"
       cp -a --reflink=auto "$store_path" build/files/store/
     done < ${closure}/store-paths
     chmod -R u+w build/files/store
-    python ${scripts}/relocate_flatpak.py build/files/store
+    PYTHONPATH=${cli} python ${./relocate.py} build/files/store
     substitute ${./launcher} build/files/bin/preform-linux \
       --subst-var-by program ${lib.escapeShellArg (lib.escapeShellArg (relocate program))}
     chmod 755 build/files/bin/preform-linux
