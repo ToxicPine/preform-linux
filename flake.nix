@@ -104,6 +104,16 @@
           ps.pyyaml
           ps.dbus-next
         ]);
+      testSessionFor =
+        pkgs:
+        pkgs.writeShellApplication {
+          name = "morpfer-test-session";
+          text = ''
+            exec ${pkgs.dbus}/bin/dbus-run-session \
+              --dbus-daemon=${pkgs.dbus}/bin/dbus-daemon \
+              --config-file=${pkgs.dbus}/share/dbus-1/session.conf -- "$@"
+          '';
+        };
       appimageFor =
         system: targetSystem:
         let
@@ -138,6 +148,11 @@
           source = pkgs.nix-gitignore.gitignoreSource [ ] ./.;
         in
         rec {
+          appimage-checks = pkgs.linkFarm "morpfer-appimage-checks" (
+            pkgs.lib.mapAttrsToList (name: path: { inherit name path; }) (
+              pkgs.lib.filterAttrs (name: _: !pkgs.lib.hasPrefix "flatpak-" name) self.checks.${system}
+            )
+          );
           native = pkgs.callPackage ./nix/upstream-server.nix { inherit python; };
           registry = pkgs.callPackage ./nix/registry.nix {
             inherit python native;
@@ -424,6 +439,19 @@
           qt = qtFor system;
         in
         {
+          appimage-ci = pkgs.mkShellNoCC {
+            packages = [
+              (pythonFor pkgs)
+              (testSessionFor pkgs)
+              pkgs.gh
+              pkgs.util-linux
+              pkgs.weston
+            ];
+            PREFORM_TEST_MESA = "${(qtPkgsFor system).mesa}";
+            FONTCONFIG_FILE = pkgs.makeFontsConf {
+              fontDirectories = [ pkgs.dejavu_fonts ];
+            };
+          };
           default = pkgs.mkShell {
             packages = [
               pkgs.zig_0_16
@@ -440,13 +468,7 @@
               pkgs.flatpak-builder
               pkgs.flatpak
               pkgs.dbus
-              (pkgs.writeShellApplication {
-                name = "morpfer-test-session";
-                text = ''
-                  exec ${pkgs.dbus}/bin/dbus-run-session \
-                    --config-file=${pkgs.dbus}/share/dbus-1/session.conf -- "$@"
-                '';
-              })
+              (testSessionFor pkgs)
               pkgs.weston
               pkgs.desktop-file-utils
               pkgs.appstream
