@@ -39,58 +39,64 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           umask 077
-          nix_credentials="$RUNNER_TEMP/morpfer-nix.conf"
-          printf 'access-tokens = github.com=%s\n' "$GH_TOKEN" > "$nix_credentials"
-          printf 'NIX_USER_CONF_FILES=%s\n' "$nix_credentials" >> "$GITHUB_ENV"
+          nix_credentials="${RUNNER_TEMP:?}/morpfer-nix.conf"
+          printf 'access-tokens = github.com=%s\n' "${GH_TOKEN:?}" > "${nix_credentials}"
+          printf 'NIX_USER_CONF_FILES=%s\n' "${nix_credentials}" >> "${GITHUB_ENV:?}"
       - name: Check out tagged source
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          authorization=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)
+          authorization=$(printf 'x-access-token:%s' "${GH_TOKEN:?}" | base64 --wrap=0)
           git init --quiet --initial-branch=main
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
-          git -c credential.helper= -c "http.extraheader=AUTHORIZATION: basic $authorization" \
-            fetch --quiet --no-tags --depth=1 origin "$GITHUB_SHA"
+          git remote add origin "${GITHUB_SERVER_URL:?}/${GITHUB_REPOSITORY:?}.git"
+          git -c credential.helper= -c "http.extraheader=AUTHORIZATION: basic ${authorization}" \
+            fetch --quiet --no-tags --depth=1 origin "${GITHUB_SHA:?}"
           git checkout --quiet --detach FETCH_HEAD
       - name: Validate release version
-        run: test "$GITHUB_REF_NAME" = "v$(nix eval --raw .#packages.x86_64-linux.default.version)"
+        run: |
+          version=$(nix eval --raw .#packages.x86_64-linux.default.version)
+          test "${GITHUB_REF_NAME:?}" = "v${version}"
       - name: Check source
         run: nix build --no-link .#appimage-checks
       - name: Build AppImage
         run: nix build .#appimage
       - name: Prepare unprivileged verification
         run: |
-          install -d -m755 "$RUNNER_TEMP/morpfer-checks"
+          install -d -m755 "${RUNNER_TEMP:?}/morpfer-checks"
           install -d -m700 -o65534 -g65534 \
-            "$RUNNER_TEMP/morpfer-checks/tmp" \
-            "$RUNNER_TEMP/morpfer-checks/appimage" \
-            "$RUNNER_TEMP/morpfer-checks/desktop"
+            "${RUNNER_TEMP:?}/morpfer-checks/tmp" \
+            "${RUNNER_TEMP:?}/morpfer-checks/appimage" \
+            "${RUNNER_TEMP:?}/morpfer-checks/desktop"
       - name: Verify metadata and native services
         run: |
+          image_name=$(nix eval --raw .#packages.x86_64-linux.appimage.name)
+          update_information=$(nix eval --raw .#packages.x86_64-linux.appimage.updateInformation)
+          download_url=$(nix eval --raw .#packages.x86_64-linux.appimage.downloadUrl)
           nix develop .#appimage-ci --command setpriv --reuid=65534 --regid=65534 --clear-groups \
-            env TMPDIR="$RUNNER_TEMP/morpfer-checks/tmp" python -m tests.appimage \
-            --image "result/$(nix eval --raw .#packages.x86_64-linux.appimage.name)" \
-            --update-information "$(nix eval --raw .#packages.x86_64-linux.appimage.updateInformation)" \
-            --download-url "$(nix eval --raw .#packages.x86_64-linux.appimage.downloadUrl)" \
+            env TMPDIR="${RUNNER_TEMP:?}/morpfer-checks/tmp" python -m tests.appimage \
+            --image "result/${image_name}" \
+            --update-information "${update_information}" \
+            --download-url "${download_url}" \
             --smoke-qml tests/native/main.qml \
-            --diagnostics "$RUNNER_TEMP/morpfer-checks/appimage"
+            --diagnostics "${RUNNER_TEMP:?}/morpfer-checks/appimage"
       - name: Verify native Wayland window and CAD import
         run: |
+          image_name=$(nix eval --raw .#packages.x86_64-linux.appimage.name)
           nix develop .#appimage-ci --command setpriv --reuid=65534 --regid=65534 --clear-groups \
-            env TMPDIR="$RUNNER_TEMP/morpfer-checks/tmp" morpfer-test-session \
+            env TMPDIR="${RUNNER_TEMP:?}/morpfer-checks/tmp" morpfer-test-session \
             python -m tests.desktop --headless \
-            --appimage "result/$(nix eval --raw .#packages.x86_64-linux.appimage.name)" \
-            --diagnostics "$RUNNER_TEMP/morpfer-checks/desktop"
+            --appimage "result/${image_name}" \
+            --diagnostics "${RUNNER_TEMP:?}/morpfer-checks/desktop"
       - name: Publish tagged release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           nix develop .#appimage-ci --command bash -euo pipefail <<'SH'
-            if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            if ! gh release view "${GITHUB_REF_NAME:?}" --repo "${GITHUB_REPOSITORY:?}" >/dev/null 2>&1; then
+              gh release create "${GITHUB_REF_NAME:?}" --repo "${GITHUB_REPOSITORY:?}" \
                 --verify-tag --generate-notes --draft
             fi
-            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber \
+            gh release upload "${GITHUB_REF_NAME:?}" --repo "${GITHUB_REPOSITORY:?}" --clobber \
               result/*.AppImage result/*.AppImage.zsync result/SHA256SUMS
-            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
+            gh release edit "${GITHUB_REF_NAME:?}" --repo "${GITHUB_REPOSITORY:?}" --draft=false
           SH
