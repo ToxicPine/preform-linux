@@ -22,7 +22,7 @@
   registry,
   native,
   upstreamUi,
-  version ? "0.1.0",
+  version ? "0.1.0-alpha.1",
   releaseRepository ? (import ./release.nix).repository,
   packageFormat ? "unbundled",
   updateBackend ? if packageFormat == "appimage" then "appimage" else "disabled",

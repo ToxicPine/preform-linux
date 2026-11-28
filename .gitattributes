@@ -1,1 +1,2 @@
 *.patch -whitespace
+/bin/nix linguist-generated=true -diff

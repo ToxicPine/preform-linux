@@ -13,6 +13,13 @@ nix build .#appimage
 ./result/Morpfer-*.AppImage
 ```
 
+If you don't have Nix installed, build with the bundled Nixie launcher:
+
+```sh
+./bin/nix build .#appimage
+./result/Morpfer-*.AppImage
+```
+
 We chose the name Morpfer instead of "PreForm for Linux" to avoid implying that
 this is an official Formlabs product or attributing issues with this port to
 Formlabs.

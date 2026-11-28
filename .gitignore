@@ -6,3 +6,4 @@
 *.rcc
 *.core
 __pycache__/
+/.nixie/

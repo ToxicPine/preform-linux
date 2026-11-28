@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   appimage:
-    if: github.event.created
+    if: github.event.created && vars.PUBLISH_APPIMAGES == 'true'
     runs-on: ubuntu-22.04
     container:
       image: ghcr.io/nixos/nix:2.35.4@sha256:f159a58f390677f41e8e900a74b6e2f9c7f27b364122ae6acf7a652ce6c551c0
@@ -92,11 +92,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           nix develop .#appimage-ci --command bash -euo pipefail <<'SH'
+            release_options=()
+            case "${GITHUB_REF_NAME:?}" in
+              *-*) release_options+=(--prerelease --latest=false) ;;
+            esac
             if ! gh release view "${GITHUB_REF_NAME:?}" --repo "${GITHUB_REPOSITORY:?}" >/dev/null 2>&1; then
               gh release create "${GITHUB_REF_NAME:?}" --repo "${GITHUB_REPOSITORY:?}" \
-                --verify-tag --generate-notes --draft
+                --verify-tag --generate-notes --draft "${release_options[@]}"
             fi
             gh release upload "${GITHUB_REF_NAME:?}" --repo "${GITHUB_REPOSITORY:?}" --clobber \
               result/*.AppImage result/*.AppImage.zsync result/SHA256SUMS
-            gh release edit "${GITHUB_REF_NAME:?}" --repo "${GITHUB_REPOSITORY:?}" --draft=false
+            gh release edit "${GITHUB_REF_NAME:?}" --repo "${GITHUB_REPOSITORY:?}" --draft=false "${release_options[@]}"
           SH
